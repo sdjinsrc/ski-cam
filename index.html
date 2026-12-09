@@ -53,12 +53,12 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .playic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:26px;display:grid;place-items:center}
 .board .meta small{color:var(--mute);font-size:13px}
 .scroll{overflow-x:auto;padding:0 10px}
-#wk{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
-#wk th,#wk td{padding:6px 2px}
-#wk tbody th{text-align:left;font-size:14px;white-space:nowrap;padding-right:6px}
-#wk thead th{color:var(--mute);font-weight:600;line-height:1.2}
-#wk .today{background:#1d3a57;border-radius:8px}
-#wk td div{height:18px;display:flex;align-items:center;justify-content:center}
+.wk{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.wk th,.wk td{padding:6px 2px}
+.wk tbody th{text-align:left;font-size:14px;white-space:nowrap;padding-right:6px}
+.wk thead th{color:var(--mute);font-weight:600;line-height:1.2}
+.wk .today{background:#1d3a57;border-radius:8px}
+.wk td div{height:18px;display:flex;align-items:center;justify-content:center}
 .dot{width:10px;height:10px;border-radius:50%}.dot.d{background:#ffd54a}.dot.n{background:#8b7bff}
 .off{width:8px;height:2px;background:#3a5470}.na{color:#3a5470}
 .cnt{font-size:12px;font-weight:700}.cnt.d{color:#ffd54a}.cnt.n{color:#8b7bff}
@@ -68,6 +68,7 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .wmain small,.wgrid small{display:block;color:var(--mute);font-size:13px}
 .wmain b{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0f2236;border-radius:12px;padding:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.lv{display:block;color:var(--mute);font-size:11px;font-weight:500}
 .empty{color:var(--mute);padding:16px}
 .note .d{color:#ffd54a}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
@@ -97,6 +98,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
       <a class="btn sub" href="https://www.youtube.com/watch?v=kE62d_yM-t8">YouTube 앱에서 보기</a>
       <a class="btn sub" href="https://www.alpensia.com/guide/web-cam.do">알펜시아 공식 웹캠 페이지</a>
     </div>
+    <div class="cam board">
+      <div class="meta"><b>이번 주 슬로프 운영</b><small id="aupd"></small></div>
+      <div class="scroll"><table id="awk" class="wk"><tbody><tr><td class="empty">불러오는 중…</td></tr></tbody></table></div>
+      <p class="note"><span style="color:#ffd54a">●</span> 주간 &nbsp;<span style="color:#8b7bff">●</span> 야간 · 알펜시아가 공지한 운영 기간 기준</p>
+      <a class="btn sub" href="https://www.alpensia.com/ski/slope-now.do">알펜시아 공식 운영 현황</a>
+    </div>
   </section>
 
   <section class="sec on" id="yp">
@@ -112,7 +119,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
     </div>
     <div class="cam board">
       <div class="meta"><b>이번 주 슬로프 운영</b><small id="upd"></small></div>
-      <div class="scroll"><table id="wk"><tbody><tr><td class="empty">불러오는 중…</td></tr></tbody></table></div>
+      <div class="scroll"><table id="wk" class="wk"><tbody><tr><td class="empty">불러오는 중…</td></tr></tbody></table></div>
       <p class="note"><span style="color:#ffd54a">●</span> 주간 &nbsp;<span style="color:#8b7bff">●</span> 야간 열림 · 그날 한 번이라도 열렸으면 표시 · 골드·레인보우는 여러 코스 중 열린 수</p>
       <a class="btn sub" href="https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do">공식 운영 현황 보기</a>
     </div>
@@ -178,6 +185,19 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
           return `<td class="${ymd(x)===today?'today':''}"><div>${cell(day,names,'d')}</div><div>${cell(day,names,'n')}</div></td>`}).join('')+'</tr>';
       }
       $('wk').innerHTML=h+'</tbody>';
+      const A=d.alpensia;
+      if(A){
+        const inR=(day,s,e)=>s&&e&&day>=s&&day<=e;
+        const dot=(on,k)=>on?`<span class="dot ${k}"></span>`:'<span class="off"></span>';
+        let g='<thead><tr><th></th>'+dates.map((x,i)=>`<th class="${ymd(x)===today?'today':''}">${wd[i]}<br><small>${x.getDate()}</small></th>`).join('')+'</tr></thead><tbody>';
+        for(const n of ['알파','브라보','찰리','델타','에코','폭스트롯']){
+          const r=A[n];if(!r)continue;
+          g+=`<tr><th>${esc(n)}<small class="lv">${esc(r.lv||'')}</small></th>`+dates.map(x=>{const k=ymd(x);
+            return `<td class="${k===today?'today':''}"><div>${dot(inR(k,r.ds,r.de),'d')}</div><div>${dot(inR(k,r.ns,r.ne),'n')}</div></td>`}).join('')+'</tr>';
+        }
+        $('awk').innerHTML=g+'</tbody>';
+        $('aupd').textContent=d.updated?esc(d.updated)+' 기준':'';
+      }else $('awk').innerHTML='<tbody><tr><td class="empty">아직 수집된 운영 정보가 없어요</td></tr></tbody>';
       $('upd').textContent=d.updated?esc(d.updated)+' 기준':'';
       const w=d.weather;
       if(w){
@@ -189,7 +209,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
         $('wupd').textContent=d.updated?esc(d.updated)+' 기준':'';
       }else $('wx').innerHTML='<div class="empty">날씨 정보를 아직 못 받았어요</div>';
       boardDone=true;
-    }catch(e){$('wx').innerHTML='<div class="empty">날씨 정보를 불러오지 못했어요</div>';$('wk').innerHTML='<tbody><tr><td class="empty">아직 수집된 운영 정보가 없어요</td></tr></tbody>'}
+    }catch(e){$('awk').innerHTML='<tbody><tr><td class="empty">운영 정보를 불러오지 못했어요</td></tr></tbody>';$('wx').innerHTML='<div class="empty">날씨 정보를 불러오지 못했어요</div>';$('wk').innerHTML='<tbody><tr><td class="empty">아직 수집된 운영 정보가 없어요</td></tr></tbody>'}
   };
 
   /* 탭 */
@@ -198,12 +218,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.s===id));
     document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
     try{localStorage.setItem('tab',id)}catch(e){}
-    if(id==='yp'){play(cur);if(!boardDone)board()}else stop();
+    if(!boardDone)board();if(id==='yp')play(cur);else stop();
   };
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
   show('yp');
   $('reload').addEventListener('click',()=>{
-    if($('yp').classList.contains('on')){play(cur);board()}
+    board();if($('yp').classList.contains('on')){play(cur)}
     else{const f=$('alpBox').querySelector('iframe');if(f)f.src=f.src;else alpLoad()}
   });
 }

@@ -40,6 +40,28 @@ def weather():
         print("weather fail", e)
         return None
 
+def alpensia():
+    """알펜시아 슬로프 운영현황 페이지에 들어있는 운영 기간(오픈일~종료일)을 읽는다."""
+    try:
+        r = urllib.request.Request("https://www.alpensia.com/ski/slope-now.do", headers=req.headers)
+        h = urllib.request.urlopen(r, timeout=30).read().decode("utf-8", "ignore")
+        e = h.index("]');", h.index("ski700ConditionStatusSeq"))
+        s = h.rindex("'[", 0, e)
+        rows = json.loads(h[s + 1:e + 1])
+        out = {}
+        for x in rows:
+            parts = [t.strip() for t in x["ski700ConditionStatusTitle"].split("-")]
+            v = (x.get("ski700ConditionStatusData") or "").strip()
+            if len(parts) == 3 and parts[2] in ("오픈일", "종료일"):
+                k = ("d" if parts[1] == "주간" else "n") + ("s" if parts[2] == "오픈일" else "e")
+                out.setdefault(parts[0], {})[k] = v
+            elif len(parts) == 2 and parts[1] == "난이도" and parts[0] != "구분":
+                out.setdefault(parts[0], {})["lv"] = v
+        return out or None
+    except Exception as e:
+        print("alpensia fail", e)
+        return None
+
 now = datetime.datetime.now(KST)
 today = now.strftime("%Y-%m-%d")
 monday = (now - datetime.timedelta(days=now.weekday())).strftime("%Y-%m-%d")
@@ -60,6 +82,7 @@ for n, s in slopes.items():
 days[today] = prev
 
 w = weather() or data.get("weather")
-json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "weather": w, "now": slopes, "days": days},
+alp = alpensia() or data.get("alpensia")
+json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "weather": w, "alpensia": alp, "now": slopes, "days": days},
           open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok", len(slopes), "slopes")
