@@ -39,6 +39,22 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
 .chips button{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#1d3a57;color:var(--ink);font:600 14px inherit;font-family:inherit}
 .chips button[aria-pressed=true]{background:var(--acc);color:#04111d}
+.poster{position:absolute;inset:0;border:0;padding:0;background:#000;width:100%;height:100%;cursor:pointer}
+.poster img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.playic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:26px;display:grid;place-items:center}
+.board .meta small{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto;padding:0 10px}
+#wk{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+#wk th,#wk td{padding:6px 2px}
+#wk tbody th{text-align:left;font-size:14px;white-space:nowrap;padding-right:6px}
+#wk thead th{color:var(--mute);font-weight:600;line-height:1.2}
+#wk .today{background:#1d3a57;border-radius:8px}
+#wk td div{height:18px;display:flex;align-items:center;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%}.dot.d{background:#ffd54a}.dot.n{background:#8b7bff}
+.off{width:8px;height:2px;background:#3a5470}.na{color:#3a5470}
+.cnt{font-size:12px;font-weight:700}.cnt.d{color:#ffd54a}.cnt.n{color:#8b7bff}
+.empty{color:var(--mute);padding:16px}
+.note .d{color:#ffd54a}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -57,9 +73,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 
   <section class="sec on" id="alp">
     <div class="cam">
-      <div class="vid">
-        <iframe id="alpFrame" src="https://www.youtube.com/embed/kE62d_yM-t8?autoplay=1&mute=1&playsinline=1"
-          title="알펜시아 현장 웹캠" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <div class="vid" id="alpBox">
+        <button class="poster" id="alpPlay" aria-label="알펜시아 웹캠 재생">
+          <img src="https://i.ytimg.com/vi/kE62d_yM-t8/hqdefault_live.jpg" alt="" loading="eager">
+          <span class="playic">▶</span>
+        </button>
       </div>
       <div class="meta"><b>스키700 현장 웹캠</b><span class="live">LIVE</span></div>
       <a class="btn sub" href="https://www.youtube.com/watch?v=kE62d_yM-t8">YouTube 앱에서 보기</a>
@@ -69,47 +87,98 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 
   <section class="sec" id="yp">
     <div class="cam">
-      <div class="vid"><video id="ypVid" playsinline muted autoplay controls></video></div>
+      <div class="vid"><video id="ypVid" playsinline muted controls preload="none"></video></div>
       <div class="meta"><b id="ypName"></b><span class="live">LIVE</span></div>
       <div class="chips" id="ypChips"></div>
       <a class="btn sub" href="https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do">모나용평 공식 웹캠 페이지</a>
+    </div>
+    <div class="cam board">
+      <div class="meta"><b>이번 주 슬로프 운영</b><small id="upd"></small></div>
+      <div class="scroll"><table id="wk"><tbody><tr><td class="empty">불러오는 중…</td></tr></tbody></table></div>
+      <p class="note"><span style="color:#ffd54a">●</span> 주간 &nbsp;<span style="color:#8b7bff">●</span> 야간 열림 · 그날 한 번이라도 열렸으면 표시 · 골드·레인보우는 여러 코스 중 열린 수</p>
+      <a class="btn sub" href="https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do">공식 운영 현황 보기</a>
     </div>
   </section>
 </main>
 
 <footer>영상 저작권은 각 리조트에 있습니다 · 홈 화면에 추가하면 앱처럼 열려요</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 {
-  const cams=[
-    ['베이스전경 / 레드','cam08'],['핑크','cam10'],['옐로우','cam11'],['메가그린','cam04'],
+  const $=id=>document.getElementById(id);
+  /* 알펜시아: 눌렀을 때만 유튜브 불러오기 */
+  const alpLoad=()=>{$('alpBox').innerHTML='<iframe src="https://www.youtube.com/embed/kE62d_yM-t8?autoplay=1&mute=1&playsinline=1" title="알펜시아 현장 웹캠" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'};
+  $('alpPlay').addEventListener('click',alpLoad);
+
+  /* 용평 웹캠: 탭을 열 때만 재생 */
+  const cams=[['베이스전경 / 레드','cam08'],['핑크','cam10'],['옐로우','cam11'],['메가그린','cam04'],
     ['발왕산 스카이워크','cam01'],['천년주목숲길','cam02'],['진입로','cam05']];
-  const v=document.getElementById('ypVid'),nm=document.getElementById('ypName'),ch=document.getElementById('ypChips');
-  let hls=null;
-  const play=i=>{
-    const [n,c]=cams[i],url=`https://live.yongpyong.co.kr/${c}/index.m3u8`;
+  const v=$('ypVid'),nm=$('ypName'),ch=$('ypChips');
+  let hls=null,cur=0;
+  try{cur=+(localStorage.getItem('cam')||0);if(!(cur<cams.length))cur=0}catch(e){}
+  const needHls=!v.canPlayType('application/vnd.apple.mpegurl');
+  const loadHls=()=>new Promise(r=>{if(window.Hls)return r();const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
+  const play=async i=>{
+    cur=i;const [n,c]=cams[i],url=`https://live.yongpyong.co.kr/${c}/index.m3u8`;
     nm.textContent=n+(n.length<5?' 슬로프':'');
     ch.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-    if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}
-    else if(window.Hls&&Hls.isSupported()){if(hls)hls.destroy();hls=new Hls();hls.loadSource(url);hls.attachMedia(v)}
     try{localStorage.setItem('cam',i)}catch(e){}
+    if(!needHls){v.src=url;v.play().catch(()=>{});return}
+    await loadHls();
+    if(window.Hls&&Hls.isSupported()){if(hls)hls.destroy();hls=new Hls();hls.loadSource(url);hls.attachMedia(v);v.play().catch(()=>{})}
   };
+  const stop=()=>{v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute('src');v.load()};
   ch.innerHTML=cams.map((c,i)=>`<button data-i="${i}">${c[0]}</button>`).join('');
   ch.addEventListener('click',e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)});
-  let ci=0;try{ci=+(localStorage.getItem('cam')||0)}catch(e){}
-  play(ci<cams.length?ci:0);
+
+  /* 이번 주 슬로프 운영 */
+  const groups=[['레드',['레드']],['뉴레드',['뉴레드']],['메가그린',['메가그린']],
+    ['골드',['골드밸리','골드파라다이스','골드환타스틱','뉴골드']],
+    ['레인보우',['레인보우1','레인보우2','레인보우3','레인보우4','레인보우파라다이스']]];
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const wd='월화수목금토일';
+  const cell=(day,names,k)=>{
+    if(!day)return '<span class="na">–</span>';
+    const have=names.filter(n=>day[n]);if(!have.length)return '<span class="na">–</span>';
+    const o=have.filter(n=>day[n][k]).length;
+    if(names.length===1)return o?`<span class="dot ${k}"></span>`:'<span class="off"></span>';
+    return o?`<span class="cnt ${k}">${o}/${have.length}</span>`:'<span class="off"></span>';
+  };
+  let boardDone=false;
+  const board=async()=>{
+    try{
+      const r=await fetch('status.json?t='+Date.now());if(!r.ok)throw 0;
+      const d=await r.json();
+      const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+      const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+      const dates=[...Array(7)].map((_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return x});
+      const today=ymd(now);
+      let h='<thead><tr><th></th>'+dates.map((x,i)=>`<th class="${ymd(x)===today?'today':''}">${wd[i]}<br><small>${x.getDate()}</small></th>`).join('')+'</tr></thead><tbody>';
+      for(const [label,names] of groups){
+        h+=`<tr><th>${label}</th>`+dates.map(x=>{const day=d.days?.[ymd(x)];
+          return `<td class="${ymd(x)===today?'today':''}"><div>${cell(day,names,'d')}</div><div>${cell(day,names,'n')}</div></td>`}).join('')+'</tr>';
+      }
+      $('wk').innerHTML=h+'</tbody>';
+      $('upd').textContent=d.updated?esc(d.updated)+' 기준':'';
+      boardDone=true;
+    }catch(e){$('wk').innerHTML='<tbody><tr><td class="empty">아직 수집된 운영 정보가 없어요</td></tr></tbody>'}
+  };
+
+  /* 탭 */
   const tabs=document.querySelectorAll('.tabs button');
   const show=id=>{
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.s===id));
     document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
     try{localStorage.setItem('tab',id)}catch(e){}
+    if(id==='yp'){play(cur);if(!boardDone)board()}else stop();
   };
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
-  try{const t=localStorage.getItem('tab');if(t)show(t)}catch(e){}
-  document.getElementById('reload').addEventListener('click',()=>{
-    const f=document.querySelector('.sec.on iframe');if(f)f.src=f.src;
-    if(document.getElementById('yp').classList.contains('on'))play(+(ch.querySelector('[aria-pressed=true]')?.dataset.i||0));
+  let t0='alp';try{t0=localStorage.getItem('tab')||'alp'}catch(e){}
+  show(t0);
+  $('reload').addEventListener('click',()=>{
+    if($('yp').classList.contains('on')){play(cur);board()}
+    else{const f=$('alpBox').querySelector('iframe');if(f)f.src=f.src;else alpLoad()}
   });
 }
 </script>
