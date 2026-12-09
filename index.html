@@ -71,14 +71,14 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 <header>
   <div class="top"><h1>평창 스키 웹캠</h1><button id="reload" aria-label="새로고침">↻ 새로고침</button></div>
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-alp" aria-selected="true" data-s="alp">알펜시아</button>
-    <button role="tab" id="t-yp" aria-selected="false" data-s="yp">모나용평</button>
+    <button role="tab" id="t-alp" aria-selected="false" data-s="alp">알펜시아</button>
+    <button role="tab" id="t-yp" aria-selected="true" data-s="yp">모나용평</button>
   </div>
 </header>
 
 <main>
 
-  <section class="sec on" id="alp">
+  <section class="sec" id="alp">
     <div class="cam">
       <div class="vid" id="alpBox">
         <button class="poster" id="alpPlay" aria-label="알펜시아 웹캠 재생">
@@ -92,7 +92,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
     </div>
   </section>
 
-  <section class="sec" id="yp">
+  <section class="sec on" id="yp">
     <div class="cam board">
       <div class="meta"><b>용평 날씨</b><small id="wupd"></small></div>
       <div class="wx" id="wx"><div class="empty">불러오는 중…</div></div>
@@ -194,8 +194,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
     if(id==='yp'){play(cur);if(!boardDone)board()}else stop();
   };
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
-  let t0='alp';try{t0=localStorage.getItem('tab')||'alp'}catch(e){}
-  show(t0);
+  show('yp');
   $('reload').addEventListener('click',()=>{
     if($('yp').classList.contains('on')){play(cur);board()}
     else{const f=$('alpBox').querySelector('iframe');if(f)f.src=f.src;else alpLoad()}
