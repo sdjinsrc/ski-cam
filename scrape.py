@@ -5,6 +5,14 @@ URL = "https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do"
 OUT = "status.json"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
+_now = datetime.datetime.now(KST)
+if os.path.exists(OUT) and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+    try:
+        if json.load(open(OUT, encoding="utf-8")).get("updated", "")[:13] == _now.strftime("%Y-%m-%d %H"):
+            print("이번 시간은 이미 업데이트됨"); raise SystemExit(0)
+    except (ValueError, OSError):
+        pass
+
 req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"})
 html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
 html = re.sub(r"<!--.*?-->", "", html, flags=re.S)
