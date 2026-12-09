@@ -1,7 +1,7 @@
 name: 용평 슬로프 현황
 on:
   schedule:
-    - cron: "17 22-23,0-13 * * *"   # 한국시간 07~22시, 매시 17분
+    - cron: "*/10 22-23,0-13 * * *"   # 한국시간 07~22시, 10분마다 시도(한 시간에 한 번만 저장)
   workflow_dispatch:
 permissions:
   contents: write
