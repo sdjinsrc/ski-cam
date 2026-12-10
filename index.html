@@ -27,6 +27,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacS
 header{position:sticky;top:0;z-index:5;background:rgba(11,26,42,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:14px 16px 10px}
 h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hb{display:flex;gap:6px;flex:none}
+@media(max-width:430px){h1{font-size:19px}#roadBtn,#reload{padding:0 9px;font-size:13px}}
+#roadBtn{min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #2a4866;background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}
+#roadBtn[aria-pressed=true]{background:var(--acc);color:#04111d;border-color:var(--acc)}
 #reload{min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #2a4866;background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}
 .tabs{display:flex;gap:8px;margin-top:10px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--card);color:var(--mute);font:600 16px inherit;font-family:inherit}
@@ -71,6 +75,10 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .wmain b{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0f2236;border-radius:12px;padding:10px;font-weight:700;font-size:16px;white-space:nowrap}
 .lv{display:block;color:var(--mute);font-size:11px;font-weight:500}
+.evl{padding:0 14px 6px;display:grid;gap:8px}
+.ev{background:#0f2236;border-radius:12px;padding:10px 12px}
+.ev b{display:block;font-size:15px}.ev span{color:var(--mute);font-size:13px}
+.ok{padding:12px;border-radius:12px;background:#0f2a1f;color:#8fe3b0;font-weight:700}
 .empty{color:var(--mute);padding:16px}
 .note .d{color:#ffd54a}
 #splash{position:fixed;inset:0;z-index:99;background:#020a26;overflow:hidden;transition:opacity .35s}
@@ -99,7 +107,7 @@ const start=()=>{im.classList.add('on');e.classList.add('go');setTimeout(end,550
 if(im.complete&&im.naturalWidth)start();else{im.addEventListener('load',start);im.addEventListener('error',end)}
 setTimeout(end,3000)}</script>
 <header>
-  <div class="top"><h1>스노우보이즈 슬로프뷰</h1><button id="reload" aria-label="새로고침">↻ 새로고침</button></div>
+  <div class="top"><h1>스노우보이즈 슬로프뷰</h1><div class="hb"><button id="roadBtn" aria-pressed="false">교통정보</button><button id="reload" aria-label="새로고침">↻ 새로고침</button></div></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-alp" aria-selected="false" data-s="alp">알펜시아</button>
     <button role="tab" id="t-yp" aria-selected="true" data-s="yp">모나용평</button>
@@ -125,6 +133,19 @@ setTimeout(end,3000)}</script>
       <div class="scroll"><table id="awk" class="wk"><tbody><tr><td class="empty">불러오는 중…</td></tr></tbody></table></div>
       <p class="note"><span style="color:#ffd54a">●</span> 주간 &nbsp;<span style="color:#8b7bff">●</span> 야간 · 알펜시아가 공지한 운영 기간 기준</p>
       <a class="btn sub" href="https://www.alpensia.com/ski/slope-now.do">알펜시아 공식 운영 현황</a>
+    </div>
+  </section>
+
+  <section class="sec" id="road">
+    <div class="cam">
+      <div class="vid"><video id="roadVid" playsinline muted controls preload="none"></video></div>
+      <div class="meta"><b>[영동고속도로] 대관령</b><span class="live">LIVE</span></div>
+      <p class="note" id="roadNote">국토교통부 제공</p>
+    </div>
+    <div class="cam board">
+      <div class="meta"><b>대관령 일대 돌발상황</b><small id="evAt"></small></div>
+      <div id="evList" class="evl"><div class="empty">불러오는 중…</div></div>
+      <p class="note">사고·공사·통제 등 · 영동고속도로 진부~강릉, 횡계 일대 · 국토교통부 제공</p>
     </div>
   </section>
 
@@ -234,17 +255,36 @@ setTimeout(end,3000)}</script>
     }catch(e){$('awk').innerHTML='<tbody><tr><td class="empty">운영 정보를 불러오지 못했어요</td></tr></tbody>';$('wx').innerHTML='<div class="empty">날씨 정보를 불러오지 못했어요</div>';$('wk').innerHTML='<tbody><tr><td class="empty">아직 수집된 운영 정보가 없어요</td></tr></tbody>'}
   };
 
+  /* 교통정보 */
+  const rv=$('roadVid');let rhls=null,roadUrl=null;
+  const roadPlay=async()=>{
+    let d=null;try{d=await fetch('status.json?t='+Date.now()).then(r=>r.json())}catch(e){}
+    if(d){roadUrl=roadUrl||(d.road&&d.road.url);
+      const ev=d.events;$('evAt').textContent=d.events_at?esc(d.events_at)+' 기준':'';
+      if(!Array.isArray(ev))$('evList').innerHTML='<div class="empty">돌발상황 정보를 아직 받지 못했어요</div>';
+      else if(!ev.length)$('evList').innerHTML='<div class="ok">현재 등록된 사고·통제 없음</div>';
+      else $('evList').innerHTML=ev.map(x=>`<div class="ev"><b>${esc(x.roadName||'')} · ${esc(x.eventDetailType||x.eventType||'')}</b><span>${esc(x.message||'')}${x.lanesBlocked?' · 차단: '+esc(x.lanesBlocked):''}</span></div>`).join('');}
+    if(!roadUrl){$('roadNote').textContent='교통 영상을 아직 받지 못했어요 · 국토교통부 제공';return}
+    if(!needHls){rv.src=roadUrl;rv.play().catch(()=>{});return}
+    await loadHls();if(window.Hls&&Hls.isSupported()){if(rhls)rhls.destroy();rhls=new Hls();rhls.loadSource(roadUrl);rhls.attachMedia(rv);rv.play().catch(()=>{})}
+  };
+  const roadStop=()=>{rv.pause();if(rhls){rhls.destroy();rhls=null}rv.removeAttribute('src');rv.load()};
+
   /* 탭 */
   const tabs=document.querySelectorAll('.tabs button');
   const show=id=>{
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.s===id));
     document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
     try{localStorage.setItem('tab',id)}catch(e){}
-    if(!boardDone)board();if(id==='yp')play(cur);else stop();
+    $('roadBtn').setAttribute('aria-pressed',id==='road');
+    if(id==='road'){stop();roadPlay();return}
+    roadStop();if(!boardDone)board();if(id==='yp')play(cur);else stop();
   };
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+  $('roadBtn').addEventListener('click',()=>show('road'));
   show('yp');
   $('reload').addEventListener('click',()=>{
+    if($('road').classList.contains('on')){roadUrl=null;roadPlay();return}
     board();if($('yp').classList.contains('on')){play(cur)}
     else{const f=$('alpBox').querySelector('iframe');if(f)f.src=f.src;else alpLoad()}
   });
