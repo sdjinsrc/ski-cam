@@ -132,10 +132,8 @@ days[today] = prev
 
 w = weather() or data.get("weather")
 alp = alpensia() or data.get("alpensia")
-rd = road() or data.get("road")
-ev = road_events()
-if ev is None:
-    ev = data.get("events")
-json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "weather": w, "alpensia": alp, "road": rd, "events": ev, "events_at": now.strftime("%H:%M") if ev is not None else data.get("events_at"), "now": slopes, "days": days},
+rd = None
+ev = None
+json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "weather": w, "alpensia": alp,  "now": slopes, "days": days},
           open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok", len(slopes), "slopes")

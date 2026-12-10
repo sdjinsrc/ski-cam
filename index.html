@@ -258,12 +258,13 @@ setTimeout(end,3000)}</script>
   /* 교통정보 */
   const rv=$('roadVid');let rhls=null,roadUrl=null;
   const roadPlay=async()=>{
-    let d=null;try{d=await fetch('status.json?t='+Date.now()).then(r=>r.json())}catch(e){}
-    if(d){roadUrl=roadUrl||(d.road&&d.road.url);
-      const ev=d.events;$('evAt').textContent=d.events_at?esc(d.events_at)+' 기준':'';
-      if(!Array.isArray(ev))$('evList').innerHTML='<div class="empty">돌발상황 정보를 아직 받지 못했어요</div>';
+    let d=null;try{d=await fetch('https://slopeview-road.sdjinsrc.workers.dev/').then(r=>r.json())}catch(e){}
+    if(d){roadUrl=d.road&&d.road.url;
+      $('evAt').textContent=d.at?esc(d.at)+' 기준':'';
+      const seen=new Set(),ev=Array.isArray(d.events)?d.events.filter(x=>{const k=x.roadName+x.eventDetailType+x.message;if(seen.has(k))return false;seen.add(k);return true}):null;
+      if(!ev)$('evList').innerHTML='<div class="empty">돌발상황 정보를 불러오지 못했어요</div>';
       else if(!ev.length)$('evList').innerHTML='<div class="ok">현재 등록된 사고·통제 없음</div>';
-      else $('evList').innerHTML=ev.map(x=>`<div class="ev"><b>${esc(x.roadName||'')} · ${esc(x.eventDetailType||x.eventType||'')}</b><span>${esc(x.message||'')}${x.lanesBlocked?' · 차단: '+esc(x.lanesBlocked):''}</span></div>`).join('');}
+      else $('evList').innerHTML=ev.map(x=>`<div class="ev"><b>${esc(x.roadName||'')} · ${esc(x.eventDetailType||x.eventType||'')}</b><span>${esc(x.message||'')}${x.lanesBlocked?' · '+esc(x.lanesBlocked):''}</span></div>`).join('');}
     if(!roadUrl){$('roadNote').textContent='교통 영상을 아직 받지 못했어요 · 국토교통부 제공';return}
     if(!needHls){rv.src=roadUrl;rv.play().catch(()=>{});return}
     await loadHls();if(window.Hls&&Hls.isSupported()){if(rhls)rhls.destroy();rhls=new Hls();rhls.loadSource(roadUrl);rhls.attachMedia(rv);rv.play().catch(()=>{})}
