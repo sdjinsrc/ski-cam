@@ -71,11 +71,16 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .lv{display:block;color:var(--mute);font-size:11px;font-weight:500}
 .empty{color:var(--mute);padding:16px}
 .note .d{color:#ffd54a}
+#splash{position:fixed;inset:0;z-index:99;background:#183824;background:rgb(24,36,56);display:grid;place-items:center;transition:opacity .4s}
+#splash img{width:min(56vw,240px);height:auto}
+#splash.out{opacity:0;pointer-events:none}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""></div>
+<script>setTimeout(()=>{const e=document.getElementById('splash');e.classList.add('out');setTimeout(()=>e.remove(),450)},1300)</script>
 <header>
   <div class="top"><h1>스노우보지즈 슬로프뷰</h1><button id="reload" aria-label="새로고침">↻ 새로고침</button></div>
   <div class="tabs" role="tablist">
