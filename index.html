@@ -138,7 +138,7 @@ setTimeout(end,3000)}</script>
 
   <section class="sec" id="road">
     <div class="cam">
-      <div class="vid"><video id="roadVid" playsinline muted controls preload="none"></video></div>
+      <div class="vid"><video id="roadVid" playsinline muted autoplay controls preload="none"></video></div>
       <div class="meta"><b>[영동고속도로] 대관령</b><span class="live">LIVE</span></div>
       <p class="note" id="roadNote">국토교통부 제공</p>
     </div>
@@ -256,20 +256,41 @@ setTimeout(end,3000)}</script>
   };
 
   /* 교통정보 */
-  const rv=$('roadVid');let rhls=null,roadUrl=null;
-  const roadPlay=async()=>{
-    let d=null;try{d=await fetch('https://slopeview-road.sdjinsrc.workers.dev/').then(r=>r.json())}catch(e){}
-    if(d){roadUrl=d.road&&d.road.url;
-      $('evAt').textContent=d.at?esc(d.at)+' 기준':'';
-      const seen=new Set(),ev=Array.isArray(d.events)?d.events.filter(x=>{const k=x.roadName+x.eventDetailType+x.message;if(seen.has(k))return false;seen.add(k);return true}):null;
-      if(!ev)$('evList').innerHTML='<div class="empty">돌발상황 정보를 불러오지 못했어요</div>';
-      else if(!ev.length)$('evList').innerHTML='<div class="ok">현재 등록된 사고·통제 없음</div>';
-      else $('evList').innerHTML=ev.map(x=>`<div class="ev"><b>${esc(x.roadName||'')} · ${esc(x.eventDetailType||x.eventType||'')}</b><span>${esc(x.message||'')}${x.lanesBlocked?' · '+esc(x.lanesBlocked):''}</span></div>`).join('');}
-    if(!roadUrl){$('roadNote').textContent='교통 영상을 아직 받지 못했어요 · 국토교통부 제공';return}
-    if(!needHls){rv.src=roadUrl;rv.play().catch(()=>{});return}
-    await loadHls();if(window.Hls&&Hls.isSupported()){if(rhls)rhls.destroy();rhls=new Hls();rhls.loadSource(roadUrl);rhls.attachMedia(rv);rv.play().catch(()=>{})}
+  const rv=$('roadVid');let rhls=null,roadUrl=null,roadReq=null,dog=null;
+  try{roadUrl=localStorage.getItem('roadUrl')}catch(e){}
+  const W='https://slopeview-road.sdjinsrc.workers.dev/';
+  const renderEv=d=>{
+    $('evAt').textContent=d.at?esc(d.at)+' 기준':'';
+    const seen=new Set(),ev=Array.isArray(d.events)?d.events.filter(x=>{const k=x.roadName+x.eventDetailType+x.message;if(seen.has(k))return false;seen.add(k);return true}):null;
+    if(!ev)$('evList').innerHTML='<div class="empty">돌발상황 정보를 불러오지 못했어요</div>';
+    else if(!ev.length)$('evList').innerHTML='<div class="ok">현재 등록된 사고·통제 없음</div>';
+    else $('evList').innerHTML=ev.map(x=>`<div class="ev"><b>${esc(x.roadName||'')} · ${esc(x.eventDetailType||x.eventType||'')}</b><span>${esc(x.message||'')}${x.lanesBlocked?' · '+esc(x.lanesBlocked):''}</span></div>`).join('');
   };
-  const roadStop=()=>{rv.pause();if(rhls){rhls.destroy();rhls=null}rv.removeAttribute('src');rv.load()};
+  /* 교통 정보는 페이지가 열릴 때 미리 받아 둔다 (실패하면 한 번 더) */
+  const fetchRoad=(force)=>{
+    if(roadReq&&!force)return roadReq;
+    const once=()=>fetch(W+(force?'?t='+Date.now():'')).then(r=>{if(!r.ok)throw 0;return r.json()});
+    roadReq=once().catch(()=>new Promise(r=>setTimeout(r,800)).then(once)).then(d=>{
+      renderEv(d);
+      if(d.road&&d.road.url){const changed=d.road.url!==roadUrl;roadUrl=d.road.url;try{localStorage.setItem('roadUrl',roadUrl)}catch(e){}
+        if(changed&&$('road').classList.contains('on'))startVid();}
+      return d}).catch(()=>{roadReq=null;$('evList').innerHTML='<div class="empty">돌발상황 정보를 불러오지 못했어요</div>'});
+    return roadReq;
+  };
+  const startVid=(retry)=>{
+    if(!roadUrl){$('roadNote').textContent='교통 영상을 불러오는 중… · 국토교통부 제공';return}
+    $('roadNote').textContent='국토교통부 제공';
+    clearTimeout(dog);
+    if(!needHls){rv.src=roadUrl;rv.load();rv.play().catch(()=>{})}
+    else loadHls().then(()=>{if(window.Hls&&Hls.isSupported()){if(rhls)rhls.destroy();rhls=new Hls({lowLatencyMode:true,liveSyncDurationCount:2});rhls.loadSource(roadUrl);rhls.attachMedia(rv);rv.play().catch(()=>{})}});
+    /* 8초 안에 화면이 안 나오면 한 번 자동으로 다시 연결 */
+    if(!retry)dog=setTimeout(()=>{if(rv.paused||rv.readyState<3)startVid(true)},8000);
+  };
+  rv.addEventListener('playing',()=>clearTimeout(dog));
+  rv.addEventListener('error',()=>{clearTimeout(dog);dog=setTimeout(()=>startVid(true),1500)});
+  setTimeout(()=>fetchRoad(),400);
+  const roadPlay=()=>{startVid();fetchRoad()};
+  const roadStop=()=>{clearTimeout(dog);rv.pause();if(rhls){rhls.destroy();rhls=null}rv.removeAttribute('src');rv.load()};
 
   /* 탭 */
   const tabs=document.querySelectorAll('.tabs button');
@@ -285,7 +306,7 @@ setTimeout(end,3000)}</script>
   $('roadBtn').addEventListener('click',()=>show('road'));
   show('yp');
   $('reload').addEventListener('click',()=>{
-    if($('road').classList.contains('on')){roadUrl=null;roadPlay();return}
+    if($('road').classList.contains('on')){fetchRoad(true);startVid();return}
     board();if($('yp').classList.contains('on')){play(cur)}
     else{const f=$('alpBox').querySelector('iframe');if(f)f.src=f.src;else alpLoad()}
   });
