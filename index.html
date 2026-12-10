@@ -73,13 +73,18 @@ a.btn.sub{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .note .d{color:#ffd54a}
 #splash{position:fixed;inset:0;z-index:99;background:#000b21;display:grid;place-items:center;transition:opacity .4s}
 #splash img{width:100%;max-width:900px;height:auto;-webkit-mask-image:linear-gradient(#000 0,#000 75%,transparent);mask-image:linear-gradient(#000 0,#000 75%,transparent)}
+#splash .bar{position:absolute;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(60vw,260px);height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#splash .bar i{display:block;height:100%;width:0;background:#9fd0ff;border-radius:4px;animation:ld .75s ease-out forwards}
+@keyframes ld{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash .bar i{width:100%}}
+#splash .lt{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom) + 14px);text-align:center;color:#9fb3c8;font-size:13px}
 #splash.out{opacity:0;pointer-events:none}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:8px 16px 24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="splash.jpg" alt=""></div>
+<div id="splash" aria-hidden="true"><img src="splash.jpg" alt=""><div class="lt">불러오는 중…</div><div class="bar"><i></i></div></div>
 <script>setTimeout(()=>{const e=document.getElementById('splash');e.classList.add('out');setTimeout(()=>e.remove(),450)},750)</script>
 <header>
   <div class="top"><h1>스노우보지즈 슬로프뷰</h1><button id="reload" aria-label="새로고침">↻ 새로고침</button></div>
