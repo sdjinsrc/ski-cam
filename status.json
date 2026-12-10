@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10 22:00",
+ "updated": "2026-12-11 01:22",
  "weather": {
   "sky": "눈",
   "베이스온도": "-1.2C°",
@@ -60,6 +60,9 @@
    "ne": "2023-02-18"
   }
  },
+ "road": null,
+ "events": null,
+ "events_at": null,
  "now": {
   "옐로우": {
    "d": true,
@@ -234,6 +237,92 @@
    }
   },
   "2026-12-10": {
+   "옐로우": {
+    "d": true,
+    "n": false
+   },
+   "뉴옐로우": {
+    "d": false,
+    "n": false
+   },
+   "메가그린": {
+    "d": false,
+    "n": false
+   },
+   "핑크": {
+    "d": true,
+    "n": false
+   },
+   "골드파라다이스": {
+    "d": false,
+    "n": false
+   },
+   "레인보우파라다이스": {
+    "d": false,
+    "n": false
+   },
+   "레드파라다이스": {
+    "d": false,
+    "n": false
+   },
+   "레드골드브릿지": {
+    "d": false,
+    "n": false
+   },
+   "실버파라다이스": {
+    "d": false,
+    "n": false
+   },
+   "골드환타스틱": {
+    "d": false,
+    "n": false
+   },
+   "블루": {
+    "d": false,
+    "n": false
+   },
+   "골드밸리": {
+    "d": false,
+    "n": false
+   },
+   "레인보우4": {
+    "d": false,
+    "n": false
+   },
+   "뉴레드": {
+    "d": true,
+    "n": false
+   },
+   "뉴골드": {
+    "d": false,
+    "n": false
+   },
+   "레인보우1": {
+    "d": false,
+    "n": false
+   },
+   "레인보우2": {
+    "d": false,
+    "n": false
+   },
+   "레인보우3": {
+    "d": false,
+    "n": false
+   },
+   "레드": {
+    "d": true,
+    "n": false
+   },
+   "실버": {
+    "d": false,
+    "n": false
+   },
+   "드래곤파크": {
+    "d": false,
+    "n": false
+   }
+  },
+  "2026-12-11": {
    "옐로우": {
     "d": true,
     "n": false
