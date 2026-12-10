@@ -9,6 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scrape.py
+        env:
+          ITS_KEY: ${{ secrets.ITS_KEY }}
       - run: |
           git config user.name "slope-bot"
           git config user.email "slope-bot@users.noreply.github.com"
