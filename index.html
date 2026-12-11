@@ -272,7 +272,7 @@ setTimeout(end,3000)}</script>
     if(roadReq&&!force)return roadReq;
     const once=()=>fetch(W+(force?'?t='+Date.now():'')).then(r=>{if(!r.ok)throw 0;return r.json()});
     roadReq=once().catch(()=>new Promise(r=>setTimeout(r,800)).then(once)).then(d=>{
-      renderEv(d);
+      renderEv(d);try{localStorage.setItem('roadEv',JSON.stringify({at:d.at,events:d.events}))}catch(e){}
       if(d.road&&d.road.url){const changed=d.road.url!==roadUrl;roadUrl=d.road.url;try{localStorage.setItem('roadUrl',roadUrl)}catch(e){}
         if(changed&&$('road').classList.contains('on'))startVid();}
       return d}).catch(()=>{roadReq=null;$('evList').innerHTML='<div class="empty">돌발상황 정보를 불러오지 못했어요</div>'});
@@ -289,8 +289,12 @@ setTimeout(end,3000)}</script>
   };
   rv.addEventListener('playing',()=>clearTimeout(dog));
   rv.addEventListener('error',()=>{clearTimeout(dog);dog=setTimeout(()=>startVid(true),1500)});
-  setTimeout(()=>fetchRoad(),400);
-  const roadPlay=()=>{startVid();fetchRoad()};
+  /* 리조트 영상이 먼저 자리잡도록 2.5초 뒤에 미리 받기 */
+  setTimeout(()=>fetchRoad(),2500);
+  let evShown=false;
+  const roadPlay=()=>{
+    if(!evShown){try{const c=JSON.parse(localStorage.getItem('roadEv')||'null');if(c)renderEv(c)}catch(e){}evShown=true}
+    startVid();fetchRoad()};
   const roadStop=()=>{clearTimeout(dog);rv.pause();if(rhls){rhls.destroy();rhls=null}rv.removeAttribute('src');rv.load()};
 
   /* 탭 */
