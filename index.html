@@ -307,6 +307,7 @@ setTimeout(end,3000)}</script>
     $('roadBtn').setAttribute('aria-pressed',id==='road');
     if(id==='road'){stop();roadPlay();return}
     roadStop();if(!boardDone)board();if(id==='yp')play(cur);else stop();
+    if(id==='alp'&&!$('alpBox').querySelector('iframe'))alpLoad();
   };
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
   $('roadBtn').addEventListener('click',()=>show('road'));
