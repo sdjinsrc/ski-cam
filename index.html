@@ -259,7 +259,7 @@ setTimeout(end,3000)}</script>
   /* 교통정보 */
   const rv=$('roadVid');let rhls=null,roadUrl=null,roadReq=null,dog=null;
   try{roadUrl=localStorage.getItem('roadUrl')}catch(e){}
-  const W='https://slopeview-road.sdjinsrc.workers.dev/';
+  const W='https://slopeview-road.snowboys.workers.dev/';
   const renderEv=d=>{
     $('evAt').textContent=d.at?esc(d.at)+' 기준':'';
     const seen=new Set(),ev=Array.isArray(d.events)?d.events.filter(x=>{const k=x.roadName+x.eventDetailType+x.message;if(seen.has(k))return false;seen.add(k);return true}):null;
